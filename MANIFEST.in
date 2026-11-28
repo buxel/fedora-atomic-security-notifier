@@ -1,0 +1,3 @@
+include .github/scripts/release_notes.py
+include packaging/*.service packaging/*.timer
+include packaging/fedora-atomic-security-notifier-notify

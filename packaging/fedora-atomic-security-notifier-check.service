@@ -1,0 +1,9 @@
+[Unit]
+Description=Check Atomic Security advisories
+PartOf=graphical-session.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/atomic-security-notifier-check
+ExecStopPost=/usr/bin/atomic-security-notifier-recover
+TimeoutStartSec=420

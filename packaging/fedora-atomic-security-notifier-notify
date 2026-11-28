@@ -1,0 +1,23 @@
+#!/bin/sh
+set -eu
+
+id_file=$1
+title=$2
+body=$3
+
+action=$(notify-send \
+    --app-name="Atomic Security" \
+    --icon=update-high \
+    --urgency=critical \
+    --id-fd=3 \
+    --action="discover=Open Discover" \
+    "$title" "$body" 3>"$id_file")
+
+if [ "$action" = discover ]; then
+    if ! systemd-run --user --quiet --collect plasma-discover --mode update; then
+        echo "Could not start Discover" >&2
+        notify-send --app-name="Atomic Security" "Could not open Discover" \
+            "Check the system journal."
+        exit 1
+    fi
+fi

@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Atomic Security
+Comment=Monitor rpm-ostree security advisories
+Exec=systemctl --user start fedora-atomic-security-notifier.timer
+TryExec=systemctl
+Icon=security-high
+Terminal=false
+OnlyShowIn=KDE;

@@ -1,0 +1,9 @@
+[Unit]
+Description=Schedule Atomic Security checks
+PartOf=graphical-session.target
+
+[Timer]
+OnActiveSec=5s
+OnUnitActiveSec=24h
+AccuracySec=1s
+Unit=fedora-atomic-security-notifier-check.service

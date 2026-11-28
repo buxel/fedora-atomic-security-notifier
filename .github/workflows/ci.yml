@@ -1,0 +1,54 @@
+name: CI
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - fedora: "44"
+            arch: x86_64
+            runner: ubuntu-24.04
+          - fedora: "45"
+            arch: x86_64
+            runner: ubuntu-24.04
+          - fedora: "44"
+            arch: aarch64
+            runner: ubuntu-24.04-arm
+          - fedora: "45"
+            arch: aarch64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    container: fedora:${{ matrix.fedora }}
+    steps:
+      - name: Install build dependencies
+        run: dnf install -y --setopt=install_weak_deps=False git rpm-build python3-devel pyproject-rpm-macros python3-setuptools python3-pip python3-build python3-pytest desktop-file-utils ruff
+      - uses: actions/checkout@v4
+      - run: ruff check . .github/scripts/release_notes.py
+      - run: ruff format --check . .github/scripts/release_notes.py
+      - run: python3 -m pytest
+      - name: Build RPM and test installed package
+        run: |
+          sh .github/scripts/build_rpm.sh
+          dnf install -y --setopt=install_weak_deps=False .build/rpmbuild/RPMS/noarch/*.rpm
+          python3 -c 'from atomic_security_notifier import scheduled'
+          test -x /usr/bin/atomic-security-notifier-check
+          test -x /usr/bin/atomic-security-notifier-recover
+          test -x /usr/libexec/fedora-atomic-security-notifier-notify
+          desktop-file-validate /etc/xdg/autostart/fedora-atomic-security-notifier.desktop
+          rpm -q --requires fedora-atomic-security-notifier
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rpm-fedora-${{ matrix.fedora }}-${{ matrix.arch }}
+          path: .build/rpmbuild/RPMS/noarch/*.rpm
+          if-no-files-found: error

@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "fedora-atomic-security-notifier"
+version = "0.1.0"
+description = "Security advisory notifications for Fedora Atomic Desktops"
+license = "MIT"
+requires-python = ">=3.12"
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["build>=1.2", "pytest>=8", "ruff>=0.9"]
+
+[project.scripts]
+atomic-security-notifier-check = "atomic_security_notifier.scheduled:main"
+atomic-security-notifier-recover = "atomic_security_notifier.scheduled:recover"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
